@@ -11,11 +11,11 @@ const SKILLS = join(PSTACK, "skills");
 // Outside pstack/ so Cursor, which copies the whole plugin folder, does not install this tree too.
 const OUT = join(ROOT, "harness", "pstack");
 const HARNESSES = [
-  { tree: "claude-code", label: "Claude Code", adapter: "docs/harness/claude-code.md", agentsRules: "AGENTS.claude.md" },
-  { tree: "codex", label: "Codex", adapter: "docs/harness/codex.md", agentsRules: "AGENTS.codex.md" },
-  { tree: "antigravity", label: "Antigravity", adapter: "docs/harness/antigravity.md", agentsRules: "AGENTS.antigravity.md", includeAgentsRulesAsPluginRule: true },
-  { tree: "pi-cli", label: "Pi CLI", adapter: "docs/harness/pi-cli.md", agentsRules: "AGENTS.pi-cli.md" },
-  { tree: "opencode", label: "OpenCode", adapter: "docs/harness/opencode.md", agentsRules: "AGENTS.opencode.md" },
+  { tree: "claude-code", label: "Claude Code", adapter: "docs/harness/claude-code.md", agentsRules: "AGENTS.claude.md", invocation: "/pstack:poteto-mode" },
+  { tree: "codex", label: "Codex", adapter: "docs/harness/codex.md", agentsRules: "AGENTS.codex.md", invocation: "$poteto-mode" },
+  { tree: "antigravity", label: "Antigravity", adapter: "docs/harness/antigravity.md", agentsRules: "AGENTS.antigravity.md", invocation: "/poteto-mode", includeAgentsRulesAsPluginRule: true },
+  { tree: "pi-cli", label: "Pi CLI", adapter: "docs/harness/pi-cli.md", agentsRules: "AGENTS.pi-cli.md", invocation: "/skill:poteto-mode" },
+  { tree: "opencode", label: "OpenCode", adapter: "docs/harness/opencode.md", agentsRules: "AGENTS.opencode.md", invocation: "@poteto-mode" },
 ];
 const GUIDE = "docs/guide";
 const MANIFESTS = {
@@ -26,13 +26,21 @@ const MANIFESTS = {
 const COMMAND = "node scripts/generate-pstack-harness-trees.mjs";
 const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
-const README = `# pstack harness trees
+const README = `# pstack 宿主目录
 
-This folder is generated from \`pstack/skills\`, \`pstack/agents\`, \`pstack/${GUIDE}\`, the adapters under \`pstack/docs/harness/\`, \`pstack/README.md\`, \`pstack/LICENSE\`, and \`pstack/plugin.json\`. Do not edit it by hand.
+Cursor 直接使用 \`pstack/\`。轻量规则只在 \`pstack/AGENTS.md\` 中维护。生成脚本按宿主替换完整流程的手动入口，将相同的规则写入 \`pstack/<规则文件>\` 和 \`harness/pstack/<宿主目录>/<规则文件>\`。
 
-Cursor uses \`pstack/\` directly, Claude Code installs \`claude-code/\`, Codex uses the skills-only tree at \`codex/\`, and Antigravity uses the plugin tree at \`antigravity/\`. The trees leave out the rest of \`pstack/\`, such as \`pstack/automations\` and \`pstack/assets\`. A relative link to a pstack file that a tree leaves out points at that file on GitHub \`main\` instead.
+按需将对应的轻量模板合入客户端指令。只安装技能不会自动改写个人配置。需要完整流程时，手动输入对应的命令。
 
-After editing those sources, run \`${COMMAND}\` from the repository root and commit the result.
+| 宿主 | 宿主目录 | 规则文件 | 手动启用完整流程 |
+| --- | --- | --- | --- |
+${HARNESSES.map(({ label, tree, agentsRules, invocation }) => `| ${label} | \`${tree}\` | \`${agentsRules}\` | \`${invocation}\` |`).join("\n")}
+
+Antigravity 的 \`rules/AGENTS.md\` 使用同一份轻量规则。Codex 仅禁止隐式调用 \`poteto-mode\`，其他专项技能保留原有设置。
+
+脚本还从 \`pstack/\` 复制 \`skills/\`、\`agents/\`、\`${GUIDE}/\`、\`docs/harness/\` 下的适配文档、\`README.md\`、\`LICENSE\` 和适用的插件清单。指向未打包文件的相对链接改为指向 GitHub 的 \`main\` 分支。
+
+请勿手改生成文件。修改源文件后，在仓库根目录运行 \`${COMMAND}\` 并提交生成结果。运行 \`${COMMAND} --check\` 可只读检查两处文件是否同步。
 `;
 
 const TERMS = [
@@ -72,7 +80,8 @@ function walk(dir) {
 
 function file(path) {
   const bytes = readFileSync(path);
-  return { bytes: path.endsWith(".md") ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n")) : bytes, executable: (statSync(path).mode & 0o111) !== 0 };
+  const text = path.endsWith(".md") || path.endsWith(".yaml");
+  return { bytes: text ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n")) : bytes, executable: (statSync(path).mode & 0o111) !== 0 };
 }
 
 const skills = readdirSync(SKILLS).filter((name) => existsSync(join(SKILLS, name, "SKILL.md")));
@@ -151,11 +160,13 @@ function render({ label, adapter, agentsRules, includeAgentsRulesAsPluginRule })
   if (label === "Claude Code") {
     for (const manifest of MANIFESTS[label]) files.set(manifest, file(join(PSTACK, "plugin.json")));
   }
-  if (includeAgentsRulesAsPluginRule) {
-    files.set("rules/AGENTS.md", {
-      bytes: Buffer.from(`# pstack Antigravity rules\n\nRead \`docs/harness/antigravity.md\` once per session before following any pstack skill, playbook, or role. Read \`AGENTS.antigravity.md\` when this task explicitly requires the complete workflow rules rather than the adapter alone. Map every Cursor name, model, agent type, path, and Cursor-only capability through that adapter; do not pass the fields or slugs it does not expose. Keep verification and authorization boundaries unchanged.\n`),
+  if (label === "Codex") {
+    files.set("skills/poteto-mode/agents/openai.yaml", {
+      bytes: Buffer.from("policy:\n  allow_implicit_invocation: false\n"),
       executable: false,
     });
+  }
+  if (includeAgentsRulesAsPluginRule) {
     files.set("plugin.json", {
       bytes: Buffer.from(JSON.stringify({
         name: "pstack",
@@ -176,8 +187,9 @@ function render({ label, adapter, agentsRules, includeAgentsRulesAsPluginRule })
       const kind = statSync(join(PSTACK, target)).isDirectory() ? "tree" : "blob";
       return `](${GITHUB}/${kind}/main/pstack/${target}${href.slice(href.search(/[#?]|$/))})`;
     });
-    entry.bytes = Buffer.from(label !== "Claude Code" ? text.replace(/[ \t]+$/gm, "").replace(/\n+$/, "\n") : text);
+    entry.bytes = Buffer.from(label !== "Claude Code" && path !== agentsRules ? text.replace(/[ \t]+$/gm, "").replace(/\n+$/, "\n") : text);
   }
+  if (includeAgentsRulesAsPluginRule) files.set("rules/AGENTS.md", files.get(agentsRules));
   return files;
 }
 
@@ -207,16 +219,17 @@ if (process.argv.includes("--check")) {
   });
   for (const path of drifted.slice(0, 20)) console.log(`harness/pstack/${path}`);
   if (drifted.length > 0) {
-    console.log(`harness/pstack is out of date. Run \`${COMMAND}\` and commit the result.`);
+    console.log(`pstack 生成文件缺失或已过期。请运行 \`${COMMAND}\` 并提交生成结果。`);
     process.exit(1);
   }
-  console.log("harness/pstack is up to date.");
+  console.log("pstack 生成文件已同步。");
 } else {
   rmSync(OUT, { recursive: true, force: true });
   for (const [path, { bytes, executable }] of rendered) {
-    mkdirSync(dirname(join(OUT, path)), { recursive: true });
-    writeFileSync(join(OUT, path), bytes);
-    chmodSync(join(OUT, path), executable ? 0o755 : 0o644);
+    const destination = join(OUT, path);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, bytes);
+    chmodSync(destination, executable ? 0o755 : 0o644);
   }
   const wrapped = [...classes.values()].filter(({ wrap }) => wrap).length;
   console.log(`${skills.length} skills, ${wrapped} SKILL.md files with the adapter line`);

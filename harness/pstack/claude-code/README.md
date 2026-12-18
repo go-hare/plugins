@@ -37,32 +37,39 @@ use the [codex adapter](./docs/harness/codex.md). the generated skills-only tree
 
 in antigravity cli:
 
-use the [antigravity adapter](./docs/harness/antigravity.md). the generated plugin tree is `harness/pstack/antigravity/` at the repository root. install or link it through `~/.gemini/antigravity-cli/plugins/` or expose its `skills/` directories through workspace/global Antigravity skills discovery. the tree includes `plugin.json`, a short always-on loader under `rules/AGENTS.md`, and the complete `AGENTS.antigravity.md` at the plugin root for explicit use. validate with `agy plugin validate` and inspect with `agy plugin list --json` before invoking `/poteto-mode`.
+按 [Antigravity 适配说明](./docs/harness/antigravity.md) 安装 `harness/pstack/antigravity/` 插件，或仅链接其中的技能目录。插件通过 `rules/AGENTS.md` 加载轻量规则。仅链接技能时不会加载这份规则。
 
 in pi cli:
 
-use the [pi adapter](./docs/harness/pi-cli.md). the generated skills-only tree is `harness/pstack/pi-cli/` at the repository root. expose its skill directories through Pi's skill discovery path or load a skill explicitly with `pi --skill <path>` while retaining the adjacent docs and agent instructions. configure roles with `/setup-pstack` and invoke `/poteto-mode` explicitly; this does not install automatic routing hooks or change global configuration.
+按 [Pi 适配说明](./docs/harness/pi-cli.md) 将 `harness/pstack/pi-cli/skills/` 加入技能发现路径，或用 `pi --skill <path>` 加载技能。保留相邻的 `docs/` 和 `agents/`。Pi 的显式调用语法为 `/skill:poteto-mode`。
 
 in opencode:
 
 use the [opencode adapter](./docs/harness/opencode.md). the generated skills-only tree is `harness/pstack/opencode/` at the repository root. expose its skill directories through `.opencode/skills/`, `.agents/skills/`, or `~/.config/opencode/skills` while retaining the adjacent docs and agent instructions. register `poteto-agent` and `comment-sicko` if native subagents are needed, and invoke `@poteto-mode` explicitly; this does not install automatic routing hooks or change global configuration.
 
-## complete agent rules
+## 轻量规则与完整工作流
 
-- [Claude Code rules](./AGENTS.claude.md) contain the complete workflow with Claude Code mappings.
-- [Codex rules](https://github.com/cursor/plugins/blob/main/pstack/AGENTS.codex.md) contain the complete workflow with Codex mappings.
-- [Antigravity rules](https://github.com/cursor/plugins/blob/main/pstack/AGENTS.antigravity.md) contain the complete workflow with Antigravity mappings.
-- [Pi CLI rules](https://github.com/cursor/plugins/blob/main/pstack/AGENTS.pi-cli.md) contain the complete workflow with Pi CLI mappings.
-- [OpenCode rules](https://github.com/cursor/plugins/blob/main/pstack/AGENTS.opencode.md) contain the complete workflow with OpenCode mappings.
+日常任务直接处理。复杂任务按需选用专项技能。只有明确要求时才启动[完整工作流](./skills/poteto-mode/SKILL.md)。这不会自动授权提交、推送、合并或部署。
 
-Choose the file for your host. The generated harness tree includes its matching file; Claude Code and Codex do not install these files as global instructions. Antigravity loads a short `rules/AGENTS.md` loader for the adapter and keeps `AGENTS.antigravity.md` at the plugin root for explicit use. The existing `AGENTS.md` is retained as the original consolidated copy.
+| 客户端 | 轻量模板 | 如何采用 | 手动启用完整流程 |
+| --- | --- | --- | --- |
+| Cursor | `AGENTS.md` | 合入项目 `AGENTS.md` | `/poteto-mode` |
+| Claude Code | `AGENTS.claude.md` | 合入项目或个人 `CLAUDE.md` | `/pstack:poteto-mode` |
+| Codex | `AGENTS.codex.md` | 合入项目或个人 `AGENTS.md` | `$poteto-mode` |
+| Antigravity CLI | `AGENTS.antigravity.md` | 插件已包含同内容的 `rules/AGENTS.md`，无需重复添加 | `/poteto-mode` |
+| Pi CLI | `AGENTS.pi-cli.md` | 用 `pi --append-system-prompt <文件>` 按会话加载 | `/skill:poteto-mode` |
+| OpenCode | `AGENTS.opencode.md` | 合入项目或个人 `AGENTS.md` | `@poteto-mode` |
+
+模板不能代替技能安装。使用时只选当前客户端的一份，替换旧的 pstack 规则段，保留自己的其他指令。仅安装技能不会改写个人配置。若已采用轻量规则，无需再次导入模板。
+
+维护时只改 `pstack/AGENTS.md`。在仓库根目录运行 `node scripts/generate-pstack-harness-trees.mjs` 生成各端模板和安装包，运行同一命令加 `--check` 检查是否同步。
 
 ## get started
 
-two steps:
+以下以 Cursor 为例，其他客户端使用上表的入口。只想使用轻量规则时，无需运行模型配置或完整流程。
 
-1. run [`/setup-pstack`](./skills/setup-pstack/SKILL.md), pick a reasoning budget, and choose which models you want.
-2. use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) whenever you're doing anything that requires rigor.
+1. 如需自定义模型或推理预算，运行 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)。
+2. 需要完整流程时，显式调用 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)。
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`/poteto-help`](./skills/poteto-help/SKILL.md).
 
@@ -70,7 +77,7 @@ that's it. the other skills are situational, and the mode skill uses them for yo
 
 ## usage
 
-use [`/poteto-mode`](./skills/poteto-mode/SKILL.md) at the start of a task. it reads your request, picks from a set of playbooks, and runs the other skills as the steps need them.
+需要完整流程时，在任务开头显式调用 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)。它根据请求选择 playbook，再按需调用其他技能。
 
 pick `/poteto-mode` from the `/` menu before you type your task, so cursor attaches the skill to the message.
 

@@ -2,6 +2,8 @@
 
 pstack skills use Cursor names. In Claude Code, read this file once per session, then map each Cursor name in a skill with the tables below. `<pstack>` means the folder that holds `skills/` and `docs/`. If a Cursor field has no row, drop it and say so. Never pass a field or value the tool schema rejects.
 
+`AGENTS.claude.md` 是可选的轻量模板。若已有轻量 `CLAUDE.md`，不必重复导入。仅在用户要求完整流程时使用 `/pstack:poteto-mode`，日常工作不需要预读本适配文档。
+
 ## Tools
 
 | Cursor | Claude Code |

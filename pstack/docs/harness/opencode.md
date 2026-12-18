@@ -80,7 +80,7 @@ When a step needs a Cursor-only feature, write `Skipped in OpenCode: <step>. <re
 
 ## Installation and verification
 
-The generated OpenCode tree is `harness/pstack/opencode/`. It contains the original skills, worker and agent instructions, guide, this adapter, and the complete `AGENTS.opencode.md` reference file.
+生成目录为 `harness/pstack/opencode/`。如需轻量规则，将 `AGENTS.opencode.md` 合入项目 `AGENTS.md` 或 `~/.config/opencode/AGENTS.md`。只安装技能不会自动加载模板。完整流程保留在 `skills/poteto-mode/`，仅在用户明确要求时启用。
 
 For a skills-only setup, expose each directory under that tree's `skills/` in `.opencode/skills/`, `.agents/skills/`, or `~/.config/opencode/skills` using supported directory links while keeping `docs/` and `agents/` resources adjacent. For a plugin-shaped setup, use OpenCode's plugin/agent registration to map `poteto-agent` and `comment-sicko` to `agents/*.md` only after inspecting them. Do not overwrite an existing skill directory. Refresh/restart skill discovery as required, then invoke `@poteto-mode` or load the matching `skill` tool.
 

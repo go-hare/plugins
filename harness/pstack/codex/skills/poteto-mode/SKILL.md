@@ -1,6 +1,6 @@
 ---
 name: poteto-mode
-description: poteto's agent style for concise, detailed responses, deliberate subagents, unslopped prose, simple code, and verified work. Use for poteto, /poteto-mode, or requests to work in this style.
+description: 仅在用户显式调用 poteto-mode 或明确要求启动完整 pstack 工作流时使用。按任务选择 playbook，组织实施、评审和验证。普通咨询、讨论设计或单独使用专项技能不触发。
 disable-model-invocation: true
 icon: crown
 color: yellow
@@ -75,7 +75,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+在任务授权范围内直接推进可逆的本地工作。启动完整流程不等于授权提交、推送、创建或合并 PR、部署、删除数据、发送消息或执行其他对外操作。后续 playbook 和子代理也遵守同一授权范围。
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

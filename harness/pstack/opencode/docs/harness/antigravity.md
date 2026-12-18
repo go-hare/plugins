@@ -80,11 +80,12 @@ When a step needs a Cursor-only feature, write `Skipped in Antigravity: <step>. 
 
 ## Installation and verification
 
-The generated Antigravity tree is `harness/pstack/antigravity/`. It contains the original skills, worker and agent instructions, the guide, `plugin.json` for manual/plugin installation, this adapter, and the complete `AGENTS.antigravity.md` rule file.
+生成目录为 `harness/pstack/antigravity/`。保留 `skills/` 旁边的 `docs/` 和 `agents/`，以便调用技能时能找到适配说明和代理定义。
 
-For a skills-only setup, expose each directory under that tree's `skills/` in workspace `.agents/skills/` or global `~/.gemini/antigravity-cli/skills/` using the host's supported directory links, while keeping the adjacent `docs/` and `agents/` resources reachable. For a plugin-shaped setup, install the tree through Antigravity's documented plugin mechanism or link it into `~/.gemini/antigravity-cli/plugins/<name>/`. Put a short adapter-loader rule under the plugin's `rules/` directory and keep `AGENTS.antigravity.md` at the plugin root as the complete workflow reference; the loader sends agents to both only where the task calls for them. Do not copy the full AGENTS file into a truncated always-on rule or overwrite an existing skill directory. Use `agy plugin validate <path>` for a plugin tree before installation and `agy plugin list --json` after install. Refresh/restart discovery as the CLI requires, then invoke `/poteto-mode`.
+- **插件安装**。先运行 `agy plugin validate <path>`，再通过插件管理器安装或链接到 `~/.gemini/antigravity-cli/plugins/<name>/`。安装后运行 `agy plugin list --json`。插件会加载 `rules/AGENTS.md`，内容与轻量模板 `AGENTS.antigravity.md` 相同，无需再导入模板。
+- **仅使用技能**。将所需的技能目录链接到项目 `.agents/skills/` 或全局 `~/.gemini/antigravity-cli/skills/`。这种方式不加载插件规则。需要轻量规则时，再把模板合入项目 `AGENTS.md` 或 `GEMINI.md`，不要覆盖已有指令或技能。
 
-Antigravity rules go under the plugin's `rules/` directory. `rules/AGENTS.md` is always loaded plain Markdown; any additional `rules/*.md` needs a valid `trigger`. `manual` trigger is not supported by the CLI, so put host-specific complete rules in `rules/AGENTS.md` rather than in a manual rule. Do not overwrite workspace `AGENTS.md`, `GEMINI.md`, or the user's global files during installation.
+刷新技能列表后，显式调用 `/poteto-mode` 才启动完整流程。完整流程保留在 `skills/poteto-mode/`，不放进常驻规则。
 
 This adapter does not add automatic routing hooks, session-start sync, global model settings, or Codex/Claude manifests. Runtime dispatch and model availability must be checked against the live host; a static mapping check cannot prove a billed child or agent run succeeded.
 

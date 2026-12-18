@@ -80,7 +80,7 @@ When a step needs a Cursor-only feature, write `Skipped in Codex: <step>. <reaso
 
 ## Installation and verification
 
-The generated Codex tree is `harness/pstack/codex/`. It contains the original skills, worker and agent instructions, guide and this adapter. Skills that use Cursor primitives include an adapter-read line so direct invocation also finds this file.
+生成目录为 `harness/pstack/codex/`。如需轻量规则，将 `AGENTS.codex.md` 合入项目或个人 `AGENTS.md`。只安装技能不会自动加载模板。`skills/poteto-mode/agents/openai.yaml` 只为完整工作流关闭隐式调用，用户仍能显式使用 `$poteto-mode`。使用 Cursor 专属能力的技能在调用时才读取适配说明。
 
 For a skills-only installation, expose each directory under that tree's `skills/` in project `.agents/skills/` or user `$HOME/.agents/skills/` using the host's supported directory links. Keep the checkout and its `docs/` and `agents/` alongside the linked skills. On Windows use a real directory symlink or junction supported by the filesystem. Resolve the physical skill path before reading sibling resources. Do not overwrite an existing skill directory. Restart or refresh skill discovery, then use the skill picker or `$poteto-mode`.
 

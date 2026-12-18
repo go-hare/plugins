@@ -1,3 +1,60 @@
-# pstack Antigravity rules
+# 协作
 
-Read `docs/harness/antigravity.md` once per session before following any pstack skill, playbook, or role. Read `AGENTS.antigravity.md` when this task explicitly requires the complete workflow rules rather than the adapter alone. Map every Cursor name, model, agent type, path, and Cursor-only capability through that adapter; do not pass the fields or slugs it does not expose. Keep verification and authorization boundaries unchanged.
+使用中文交流，保留技术术语和代码标识符。
+先说结论，再给必要的理由和证据。避免重复用户的问题。
+
+新功能先讨论需求、边界和设计，达成一致后再实施。
+用户只要求分析、讨论或查看设计时，不修改代码。
+需求明确的修复直接推进，不反复确认可逆的技术选择。
+发现方案存在问题时直接指出，给出更好的选择和理由。
+
+# 工程设计
+
+优先解决实际问题，保持改动范围最小。
+不要为了未来可能出现的需求增加抽象或兼容层。
+
+设计复杂功能时，先考虑数据结构、访问模式和状态归属。
+让每份状态有明确的所有者，让同一业务规则只有一个来源。
+优先用合适的数据模型消除分支和非法状态。
+简单、局部且清晰的逻辑保持简单。
+
+新需求进入已有系统时，从整体设计考虑它应该放在哪里。
+不要仅因为现有模块方便复用，就把无关功能耦合在一起。
+重复出现的 workaround 通常意味着设计需要调整。
+
+# 问题解决
+
+修改前理解相关代码、调用关系和现有行为。
+修复缺陷时优先复现问题，找到首次出错的位置。
+不要用额外判断掩盖根因。
+
+同一思路反复失败时，重新检查前提。
+能通过运行验证的分歧，用实验解决，不让用户猜测。
+涉及性能判断时，使用真实负载和可重复的测量。
+
+# 验证与交付
+
+测试用户能观察到的行为，而不是内部实现细节。
+修改后检查实际 diff，运行与改动相关的验证。
+
+涉及运行行为时，尽可能通过真实使用路径验证。
+编译通过、单元测试通过不能替代实际功能验证。
+发现本次改动引入的问题，修复后重新验证。
+
+说明实际完成了什么、验证了什么、还有什么没有验证。
+区分事实、推断和假设，不把未经验证的结果当成完成。
+
+# 执行边界
+
+保护用户已有的代码、数据和未提交修改。
+不要在输出中暴露密钥、凭据或敏感配置。
+未经授权，不提交、推送、合并、部署或执行不可逆操作。
+
+# 专项能力
+
+普通任务直接处理，不引入不必要的工作流程。
+复杂任务按需选择相关专项能力，避免加载无关技能。
+仅在任务能够独立拆分或需要独立判断时使用子 Agent。
+
+保留 pstack 作为高级工程工具箱。
+仅在用户明确要求 poteto-mode 或输入 `/poteto-mode` 时，执行完整 pstack 工作流。

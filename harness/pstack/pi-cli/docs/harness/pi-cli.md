@@ -9,7 +9,7 @@ pstack skills use Cursor names. In Pi CLI, read this file once per session, then
 | `Task` | Use an available native subagent/delegation capability when exposed. pstack ships `agents/poteto-agent.md` and `agents/comment-sicko.md`; make the child read the matching agent file at its absolute path and provide `poteto-mode/SKILL.md` as required. If no native delegation exists, report required lanes unavailable instead of counting the parent as an independent reviewer. |
 | `AskQuestion` | Use an available interactive question mechanism in interactive sessions; in non-interactive/print mode ask in plain text or report the required question as blocked. Playbook rules about product/preference choices still apply. |
 | Open a todolist, or copy steps into the todolist tool | Use the session's plan/task tracking if exposed; otherwise keep the playbook steps in the reply and update their state at each phase. |
-| Run another pstack skill (`/name` or "the **name** skill") | Read `<pstack>/skills/<name>/SKILL.md` and follow it. For explicit launch, Pi accepts a skill path via `pi --skill <file-or-directory>` or discovers skills through its configured skill directories; use the installed/skill name when exposed, otherwise read it directly. `/pstack:name` is not assumed to be a Pi command. |
+| Run another pstack skill (`/name` or "the **name** skill") | Read `<pstack>/skills/<name>/SKILL.md` and follow it. Pi 通过 `pi --skill <file-or-directory>` 或配置的技能目录发现技能。用户显式调用时使用 `/skill:name`，例如 `/skill:poteto-mode`。 |
 | `Read`, `Grep`, `Glob`, `Bash` | Use Pi's built-in `read`, `grep`, `find`, `ls`, and `bash` tools when exposed. Enable only the tools the task needs; keep their permission scopes intact. |
 | `Write`, `Edit` | Use Pi's built-in `write` and `edit` tools when the task authorizes file changes. Keep pstack's scope and backup rules; do not run plugin scripts the user has not authorized. |
 | Fetch a URL or search the web | Use an exposed web/search capability only when present. Otherwise report web access unavailable instead of fabricating sources. |
@@ -81,9 +81,9 @@ When a step needs a Cursor-only feature, write `Skipped in Pi CLI: <step>. <reas
 
 ## Installation and verification
 
-The generated Pi tree is `harness/pstack/pi-cli/`. It contains the original skills, worker and agent instructions, guide, this adapter, and the complete `AGENTS.pi-cli.md` reference file.
+生成目录为 `harness/pstack/pi-cli/`。需要轻量规则时，可用 `pi --append-system-prompt <AGENTS.pi-cli.md 的路径>` 为当前会话加载模板。已有同类规则时不必重复加载。
 
-For explicit use, invoke a pstack skill through an installed/linked skill directory or `pi --skill <path>`. Keep the checkout's `docs/` and `agents/` resources adjacent to the linked skills, and preserve `worker.md` and both agent instruction files at their absolute paths. Do not overwrite an existing skill directory. Refresh/restart discovery as required by the host, then invoke `/poteto-mode` or load the matching skill explicitly.
+通过 Pi 的技能发现路径或 `pi --skill <path>` 注册技能。保留相邻的 `docs/`、`agents/` 和 `skills/poteto-mode/worker.md`，不要覆盖已有技能。注册不等于执行。刷新后输入 `/skill:poteto-mode` 才启动完整流程。
 
 This adapter does not add automatic routing hooks, session-start sync, global model settings, or Codex/Claude/Antigravity manifests. Runtime dispatch, extension loading, and model availability must be checked against the live host; a static mapping check cannot prove a billed child or agent run succeeded.
 
