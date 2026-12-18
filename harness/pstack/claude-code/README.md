@@ -37,7 +37,7 @@ use the [codex adapter](./docs/harness/codex.md). the generated skills-only tree
 
 in antigravity cli:
 
-按 [Antigravity 适配说明](./docs/harness/antigravity.md) 安装 `harness/pstack/antigravity/` 插件，或仅链接其中的技能目录。插件通过 `rules/AGENTS.md` 加载轻量规则。仅链接技能时不会加载这份规则。
+按 [Antigravity 适配说明](./docs/harness/antigravity.md) 安装 `harness/pstack/antigravity/` 插件，或仅链接其中的技能目录。插件通过 `rules/AGENTS.md` 加载 `AGENTS.antigravity.md` 的副本。仅链接技能时不会加载这份规则。
 
 in pi cli:
 
@@ -47,11 +47,11 @@ in opencode:
 
 use the [opencode adapter](./docs/harness/opencode.md). the generated skills-only tree is `harness/pstack/opencode/` at the repository root. expose its skill directories through `.opencode/skills/`, `.agents/skills/`, or `~/.config/opencode/skills` while retaining the adjacent docs and agent instructions. register `poteto-agent` and `comment-sicko` if native subagents are needed, and invoke `@poteto-mode` explicitly; this does not install automatic routing hooks or change global configuration.
 
-## 轻量规则与完整工作流
+## 各客户端的系统提示词
 
-日常任务直接处理。复杂任务按需选用专项技能。只有明确要求时才启动[完整工作流](./skills/poteto-mode/SKILL.md)。这不会自动授权提交、推送、合并或部署。
+六份系统提示词独立维护。下表列出各端对应的源文件和显式调用[完整工作流](./skills/poteto-mode/SKILL.md)的命令。
 
-| 客户端 | 轻量模板 | 如何采用 | 手动启用完整流程 |
+| 客户端 | 系统提示词 | 如何采用 | 手动启用完整流程 |
 | --- | --- | --- | --- |
 | Cursor | `AGENTS.md` | 合入项目 `AGENTS.md` | `/poteto-mode` |
 | Claude Code | `AGENTS.claude.md` | 合入项目或个人 `CLAUDE.md` | `/pstack:poteto-mode` |
@@ -60,13 +60,13 @@ use the [opencode adapter](./docs/harness/opencode.md). the generated skills-onl
 | Pi CLI | `AGENTS.pi-cli.md` | 用 `pi --append-system-prompt <文件>` 按会话加载 | `/skill:poteto-mode` |
 | OpenCode | `AGENTS.opencode.md` | 合入项目或个人 `AGENTS.md` | `@poteto-mode` |
 
-模板不能代替技能安装。使用时只选当前客户端的一份，替换旧的 pstack 规则段，保留自己的其他指令。仅安装技能不会改写个人配置。若已采用轻量规则，无需再次导入模板。
+系统提示词不能代替技能安装。只选当前客户端对应的文件，保留自己的其他指令。
 
-维护时只改 `pstack/AGENTS.md`。在仓库根目录运行 `node scripts/generate-pstack-harness-trees.mjs` 生成各端模板和安装包，运行同一命令加 `--check` 检查是否同步。
+修改 `pstack/` 下对应的源文件后，在仓库根目录运行 `node scripts/generate-pstack-harness-trees.mjs` 更新 `harness/pstack/` 下的副本。脚本不会从 `AGENTS.md` 生成其他客户端的提示词，也不会回写源文件。加 `--check` 可只读检查副本是否同步。
 
 ## get started
 
-以下以 Cursor 为例，其他客户端使用上表的入口。只想使用轻量规则时，无需运行模型配置或完整流程。
+以下以 Cursor 为例，其他客户端使用上表的入口。
 
 1. 如需自定义模型或推理预算，运行 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)。
 2. 需要完整流程时，显式调用 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)。

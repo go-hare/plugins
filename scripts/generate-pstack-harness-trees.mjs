@@ -28,15 +28,15 @@ const GITHUB = "https://github.com/cursor/plugins";
 const LINK = /\]\(([^)\s]+)\)/g;
 const README = `# pstack 宿主目录
 
-Cursor 直接使用 \`pstack/\`。轻量规则只在 \`pstack/AGENTS.md\` 中维护。生成脚本按宿主替换完整流程的手动入口，将相同的规则写入 \`pstack/<规则文件>\` 和 \`harness/pstack/<宿主目录>/<规则文件>\`。
+六份系统提示词在 \`pstack/\` 下独立维护。Cursor 直接使用 \`pstack/AGENTS.md\`。生成脚本从 \`pstack/\` 读取下表中各端自己的规则文件，复制到对应的宿主目录，不替换命令，也不回写源文件。
 
-按需将对应的轻量模板合入客户端指令。只安装技能不会自动改写个人配置。需要完整流程时，手动输入对应的命令。
+只安装技能不会自动改写个人配置。下表列出各端显式调用完整流程的命令。
 
 | 宿主 | 宿主目录 | 规则文件 | 手动启用完整流程 |
 | --- | --- | --- | --- |
 ${HARNESSES.map(({ label, tree, agentsRules, invocation }) => `| ${label} | \`${tree}\` | \`${agentsRules}\` | \`${invocation}\` |`).join("\n")}
 
-Antigravity 的 \`rules/AGENTS.md\` 使用同一份轻量规则。Codex 仅禁止隐式调用 \`poteto-mode\`，其他专项技能保留原有设置。
+Antigravity 还将 \`AGENTS.antigravity.md\` 复制到插件的 \`rules/AGENTS.md\`。Codex 仅禁止隐式调用 \`poteto-mode\`，其他专项技能保留原有设置。
 
 脚本还从 \`pstack/\` 复制 \`skills/\`、\`agents/\`、\`${GUIDE}/\`、\`docs/harness/\` 下的适配文档、\`README.md\`、\`LICENSE\` 和适用的插件清单。指向未打包文件的相对链接改为指向 GitHub 的 \`main\` 分支。
 
@@ -80,7 +80,7 @@ function walk(dir) {
 
 function file(path) {
   const bytes = readFileSync(path);
-  const text = path.endsWith(".md") || path.endsWith(".yaml");
+  const text = path.endsWith(".md") || path.endsWith(".yaml") || path.endsWith(`${sep}plugin.json`);
   return { bytes: text ? Buffer.from(bytes.toString("utf8").replace(/\r\n/g, "\n")) : bytes, executable: (statSync(path).mode & 0o111) !== 0 };
 }
 
